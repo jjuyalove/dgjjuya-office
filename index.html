@@ -639,8 +639,8 @@ const COLS = {
 };
 
 const ROOMS = {
-  hq:      { id: "hq",      name: "지휘실",   emoji: "🎯", pin: { x: 46, y: 34 },
-             slots: [{x:38,y:26},{x:53,y:27},{x:44,y:20},{x:58,y:21}] },
+  hq:      { id: "hq",      name: "지휘실",   emoji: "🎯", pin: { x: 46, y: 36 },
+             slots: [{x:40,y:31},{x:55,y:30},{x:45,y:36},{x:58,y:36}] },
   meeting: { id: "meeting", name: "대회의실", emoji: "🏛️", pin: { x: 22, y: 60 },
              slots: [{x:15,y:50},{x:14,y:61},{x:15,y:72},{x:31,y:51},{x:31,y:70},{x:24,y:79}] },
   lounge:  { id: "lounge",  name: "라운지",   emoji: "☕", pin: { x: 70, y: 76 },
@@ -1073,8 +1073,11 @@ function renderTeam() {
     await removeItem("secretaries", b.dataset.personDel);
   });
 
-  // 등록 폼 select
+  // 등록 폼 select (선택값 유지)
+  const curRoom = $("#new-room").value, curStatus = $("#new-status").value;
   $("#new-room").innerHTML = Object.values(ROOMS).map(r => `<option value="${r.id}">${r.emoji} ${r.name}</option>`).join("");
+  if (curRoom) $("#new-room").value = curRoom;
+  if (curStatus) $("#new-status").value = curStatus;
   $("#new-emoji").innerHTML = EMOJIS.map(e => `<button data-nem="${e}" class="${S.newEmoji === e ? "on" : ""}">${e}</button>`).join("");
   $$("#new-emoji button").forEach(b => b.onclick = () => { S.newEmoji = b.dataset.nem; renderTeam(); });
 }
