@@ -11,7 +11,7 @@
 <meta property="og:title" content="👑 디강쭈야 비서실" />
 <meta property="og:description" content="쭈야님 전용 · 피클들이 함께 쓰는 실시간 비서실" />
 <meta property="og:type" content="website" />
-<meta property="og:image" content="https://jjuyalove.github.io/digangjjuya-office/map-clay.jpg" />
+<meta property="og:image" content="https://jjuyalove.github.io/dgjjuya-office/map-clay.jpg" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -660,6 +660,7 @@ const S = {
   bot: localStorage.getItem("digang_bot_id") || ""
 };
 if (!S.bot) { S.bot = "b_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("digang_bot_id", S.bot); }
+S.meEmoji = S.me.emoji || "🐣";
 
 /* ────────── 유틸 ────────── */
 const $ = (s, r = document) => r.querySelector(s);
@@ -952,6 +953,7 @@ function renderChat() {
   const list = S.messages.filter(m => S.roomFilter === "all" || (m.room || "hq") === S.roomFilter);
   $("#chat-count").textContent = list.length + "개";
   const box = $("#chat-box");
+  const pinned = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
   if (!list.length) {
     box.innerHTML = `<div class="empty" style="margin:auto">아직 대화가 없어요.<br />첫 마디를 남겨 보세요 🐣</div>`;
   } else {
@@ -967,12 +969,13 @@ function renderChat() {
           <div class="tm">${timeLabel(m.ts)}</div>
         </div></div>`;
     }).join("");
-    box.scrollTop = box.scrollHeight;
+    if (pinned || !box.dataset.ready) { box.scrollTop = box.scrollHeight; box.dataset.ready = "1"; }
   }
 
-  // 내 정보 폼
-  $("#me-name").value = S.me.name || "";
-  $("#me-dept").value = S.me.dept || "";
+  // 내 정보 폼 (입력 중인 칸은 건드리지 않음)
+  const nameEl = $("#me-name"), deptEl = $("#me-dept");
+  if (document.activeElement !== nameEl) nameEl.value = S.me.name || "";
+  if (document.activeElement !== deptEl) deptEl.value = S.me.dept || "";
   $("#me-badge").textContent = myName() || "게스트";
   $("#me-emoji").innerHTML = EMOJIS.map(e =>
     `<button data-em="${e}" class="${(S.me.emoji || "🐣") === e ? "on" : ""}">${e}</button>`).join("");
