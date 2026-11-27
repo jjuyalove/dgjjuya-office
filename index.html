@@ -657,6 +657,7 @@ const S = {
   tab: "map", style: "clay", motion: true,
   roomFilter: "all", roomDetail: null, editMemo: null,
   me: loadMe(), newEmoji: "🐣", meEmoji: "🐣",
+  loaded: {},
   bot: localStorage.getItem("digang_bot_id") || ""
 };
 if (!S.bot) { S.bot = "b_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("digang_bot_id", S.bot); }
@@ -765,6 +766,7 @@ function loadLocalAll() {
 
 function setData(name, arr) {
   S[name] = sortArr(name, arr || []);
+  S.loaded[name] = true;
   render();
 }
 
@@ -838,7 +840,8 @@ function renderHero() {
   const idle = S.secretaries.filter(p => (p.status || "idle") === "idle").length;
   const total = S.secretaries.length;
   const line = $("#hero-line"), sub = $("#hero-sub");
-  if (!total) { line.textContent = "대표님, 아직 비서가 없어요"; sub.textContent = "비서현황 탭에서 첫 비서를 등록해 보세요."; }
+  if (!total && !S.loaded.secretaries) { line.textContent = "비서실 문을 여는 중이에요…"; sub.textContent = "잠시만요, 지금 비서 명단을 불러오고 있어요."; }
+  else if (!total) { line.textContent = "대표님, 아직 비서가 없어요"; sub.textContent = "비서현황 탭에서 첫 비서를 등록해 보세요."; }
   else if (idle > 0) { line.textContent = `대표님, 비서 ${idle}명이 대기 중이에요`; sub.textContent = "방을 눌러 들어가 보세요. 방마다 누가 있는지 한눈에 보여요."; }
   else { line.textContent = `대표님, 비서 ${total}명이 일하고 있어요`; sub.textContent = "모두 열심히 움직이는 중이에요. 라운지에서 잠깐 쉬어도 좋아요."; }
   $("#rooms-live").textContent = `${roomsLive()}개 방 가동`;
