@@ -1171,6 +1171,15 @@ $("#tabs").addEventListener("click", e => {
   if (b) switchTab(b.dataset.tab);
 });
 
+// 지도 핀(방) 탭 — 이벤트 위임으로 항상 동작하게
+$("#map-stage").addEventListener("click", e => {
+  const pin = e.target.closest(".pin[data-room]");
+  if (!pin) return;
+  const id = pin.dataset.room;
+  S.roomDetail = S.roomDetail === id ? null : id;
+  render();
+});
+
 $("#style-seg").addEventListener("click", e => {
   const s = e.target.closest("[data-style]");
   if (!s) return;
