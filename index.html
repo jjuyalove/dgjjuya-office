@@ -90,13 +90,13 @@
   /* ── tabs ── */
   nav.tabs{
     max-width:660px;margin:0 auto;padding:10px 14px 12px;
-    display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
   }
   nav.tabs button{
-    display:flex;align-items:center;justify-content:center;gap:5px;
-    padding:10px 4px;border-radius:14px;
-    font-size:13px;font-weight:700;color:#8E755C;
-    background:transparent;transition:.18s;
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    padding:10px 2px;border-radius:14px;
+    font-size:12.5px;font-weight:700;color:#8E755C;
+    background:transparent;transition:.18s;white-space:nowrap;
   }
   nav.tabs button .em{font-size:14px}
   nav.tabs button.on{
@@ -379,9 +379,43 @@
   .modal h3{margin:0 0 12px;font-size:16px;font-weight:800;color:#4A3627}
   .modal .close{position:relative;float:right;top:-2px;font-size:18px;color:#B3A18B}
 
+  /* ── 앱·깃허브 모음 ── */
+  a.btn,a.chip{text-decoration:none}
+  .app-list{display:flex;flex-direction:column;gap:10px}
+  .app{
+    background:linear-gradient(165deg,#FFFDF8,#FFF8EC);
+    border:1px solid var(--line);border-radius:16px;padding:12px 13px;
+    box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:7px;min-width:0;
+  }
+  .app-top{display:flex;align-items:center;gap:9px;min-width:0}
+  .app-em{
+    width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;font-size:19px;
+    background:radial-gradient(circle at 35% 30%,#FFFDF3,#FFF1DA);border:1px solid #F1E0C4;
+  }
+  .app-hd{min-width:0;flex:1}
+  .app-nm{font-size:14.5px;font-weight:800;color:#4A3627;line-height:1.3;letter-spacing:-.2px}
+  .app-url{font-size:10.5px;color:#B3A18B;margin-top:1px;overflow-wrap:anywhere}
+  .app-desc{font-size:12.6px;color:#7E654B;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+  .app-tags{display:flex;flex-wrap:wrap;gap:5px}
+  .app-tag{font-size:10.5px;font-weight:800;color:#8B5A2B;background:#FBF1DF;border-radius:999px;padding:2px 8px}
+  .app-tag.live{color:#2E7D4F;background:#EAF7EE}
+  .app-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;min-width:0}
+  .app-btns .btn{flex:0 1 auto;max-width:100%;white-space:nowrap}
+  .app-shortcut{
+    display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 13px;
+    border-radius:16px;border:1.5px solid #E9CFA6;
+    background:linear-gradient(150deg,#FFF8EA,#FDEBD2);
+    box-shadow:var(--shadow-sm);cursor:pointer;
+  }
+  .app-shortcut .as-em{font-size:20px;flex:0 0 auto}
+  .app-shortcut .as-tx{flex:1;min-width:0}
+  .app-shortcut .as-tx b{display:block;font-size:13.5px;font-weight:800;color:#6B4522}
+  .app-shortcut .as-tx span{display:block;font-size:11.5px;color:#9A836A;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .app-shortcut .btn{flex:0 0 auto}
+
   @media (min-width:720px){
-    nav.tabs{grid-template-columns:repeat(6,1fr)}
-    nav.tabs button{font-size:12.5px}
+    nav.tabs{grid-template-columns:repeat(7,1fr)}
+    nav.tabs button{font-size:12px}
     .wrap{padding-left:0;padding-right:0}
   }
   @media (prefers-reduced-motion:reduce){
@@ -409,6 +443,7 @@
     <button data-tab="team"><span class="em">📊</span>비서현황</button>
     <button data-tab="limits"><span class="em">⚡</span>AI한도</button>
     <button data-tab="memos"><span class="em">📝</span>메모</button>
+    <button data-tab="apps"><span class="em">🔗</span>앱모음</button>
   </nav>
 </header>
 
@@ -438,6 +473,15 @@
     <div class="chips" style="margin-top:8px">
       <span class="chip"><span class="dot"></span><span id="rooms-live">3개 방 가동</span></span>
       <span class="chip">👥 ON <b id="on-count" style="margin-left:2px">0</b>명</span>
+    </div>
+
+    <div class="app-shortcut" id="app-shortcut" role="button" tabindex="0">
+      <span class="as-em">🔗</span>
+      <span class="as-tx">
+        <b>내 웹앱 · 깃허브 모음</b>
+        <span>소원 나무 · 터틀 스튜디오 · 플리 스튜디오 … 버튼 한 번에 열기</span>
+      </span>
+      <span class="btn tiny">보기 →</span>
     </div>
 
     <div class="map-card">
@@ -608,6 +652,36 @@
     </div>
   </section>
 
+  <!-- ══ 7. 앱·깃허브 모음 ══ -->
+  <section data-panel="apps" class="hidden">
+    <div class="hero" style="margin-top:12px">
+      <span class="hero-tag">🔗 쭈야님 웹앱 보관함</span>
+      <h2>만든 앱 <span id="apps-live-num">7</span>개, 여기서 바로 열어요</h2>
+      <p>버튼을 누르면 새 탭으로 열려요. 수업 들어가기 전에 링크 찾을 필요 없어요.</p>
+      <div class="chips">
+        <a class="chip on" href="https://github.com/jjuyalove" target="_blank" rel="noopener noreferrer">💻 깃허브 전체 열기</a>
+        <a class="chip" href="https://github.com/jjuyalove?tab=repositories" target="_blank" rel="noopener noreferrer">🗂️ 저장소 목록</a>
+      </div>
+    </div>
+
+    <div class="card pad" style="margin-top:12px">
+      <div class="sec-title">🌐 라이브 웹앱<span class="cnt" id="apps-live-cnt">0개</span></div>
+      <div class="hint" style="margin-bottom:10px">휴대폰·PC 모두 브라우저에서 바로 열려요.</div>
+      <div class="app-list" id="apps-live"></div>
+    </div>
+
+    <div class="card pad" style="margin-top:12px">
+      <div class="sec-title">🛠️ 저장소만 있는 것<span class="cnt" id="apps-repo-cnt">0개</span></div>
+      <div class="hint" style="margin-bottom:10px">아직 웹 주소는 없고 코드만 올려둔 저장소예요.</div>
+      <div class="app-list" id="apps-repo"></div>
+    </div>
+
+    <div class="card pad" style="margin-top:12px;text-align:center">
+      <div class="hint" style="margin-bottom:10px">저장소 <b id="apps-total">9</b>개 전부는 깃허브에서 볼 수 있어요.</div>
+      <a class="btn" href="https://github.com/jjuyalove" target="_blank" rel="noopener noreferrer" style="width:100%">💻 github.com/jjuyalove</a>
+    </div>
+  </section>
+
   <p class="foot">👑 디강쭈야 비서실 · 쭈야님 전용 실시간 오피스<br />다른 피클들도 이 링크 하나로 함께 씁니다</p>
 </div>
 
@@ -657,6 +731,66 @@ const ROOMS = {
 const STATUSES = { idle: "대기", working: "작업중", rest: "휴식" };
 const STATUS_COLOR = { idle: "#3FAE6B", working: "#E5A33C", rest: "#BDB2A2" };
 const EMOJIS = ["👑","🐣","🧸","🐰","🐱","🐶","🦊","🐻","🐼","🐥","🦉","🐿️","🐢","🐧","🌟","🍀"];
+
+/* ────────── 내 웹앱 · 깃허브 모음 ────────── */
+const APPS_LIVE = [
+  {
+    emoji: "🎄", name: "크리스마스 소원 나무", tags: ["수업", "실시간"],
+    desc: "학생들이 소원을 적어 트리에 달는 수업용 앱. 강사 모드에서 수업 방을 만들고 학생용 QR을 띄워요. (강사 모드는 비밀번호로 들어가요)",
+    web: "https://jjuyalove.github.io/christmas-wish/",
+    more: [{ label: "👩‍🏫 강사 모드", href: "https://jjuyalove.github.io/christmas-wish/?mode=teacher" }],
+    repo: "https://github.com/jjuyalove/christmas-wish"
+  },
+  {
+    emoji: "🐢", name: "파이썬 터틀 스튜디오", tags: ["수업", "파이썬"],
+    desc: "중학교 파이썬 수업용 웹 에디터. 설치 없이 코드를 쓰고 터틀 그림을 실행해 PNG로 저장해요. 미션 1→3단계가 들어 있어요.",
+    web: "https://jjuyalove.github.io/drawpython/",
+    repo: "https://github.com/jjuyalove/drawpython"
+  },
+  {
+    emoji: "🎬", name: "프레임 공방", tags: ["영상", "어르신 수업"],
+    desc: "사진·문구·음악·효과만 골라 15초 사진 영상을 만드는 어르신용 영상 공방. 저장은 카톡 말고 크롬·사파리로 열어야 돼요.",
+    web: "https://jjuyalove.github.io/framestudio/",
+    repo: "https://github.com/jjuyalove/framestudio"
+  },
+  {
+    emoji: "🎵", name: "수노 플리 스튜디오", tags: ["영상", "음악"],
+    desc: "Suno AI로 만든 곡들을 가로·세로 플레이리스트 영상으로. 가사 싱크·이퀄라이저까지 넣어 MP4로 저장해요.",
+    web: "https://jjuyalove.github.io/plstudio/",
+    repo: "https://github.com/jjuyalove/plstudio"
+  },
+  {
+    emoji: "🎨", name: "교실 그림 퀴즈", tags: ["수업", "퀴즈"],
+    desc: "선생님이 방을 만들면 학생은 이름과 방 코드로 입장해 그림 퀴즈를 풀어요. 로그인 없이 참여해요.",
+    web: "https://jjuyalove.github.io/drawing-quiz/",
+    repo: "https://github.com/jjuyalove/drawing-quiz"
+  },
+  {
+    emoji: "🟪", name: "픽셀 메이커", tags: ["그림", "수업"],
+    desc: "10×10 격자에 색을 칠해 도트 그림을 만드는 페이지. 모바일에서도 손으로 칠할 수 있어요.",
+    web: "https://jjuyalove.github.io/jjuyalove/",
+    repo: "https://github.com/jjuyalove/jjuyalove"
+  },
+  {
+    emoji: "👑", name: "디강쭈야 비서실", tags: ["비서실", "실시간"],
+    desc: "지금 보고 있는 비서실. 피클들이 함께 쓰는 오피스 맵·회의실·작업실·메모를 한 링크로 써요.",
+    web: "https://jjuyalove.github.io/dgjjuya-office/",
+    repo: "https://github.com/jjuyalove/dgjjuya-office"
+  }
+];
+
+const APPS_REPO = [
+  {
+    emoji: "🎛️", name: "벨라 데이지", tags: ["음악", "실험판"],
+    desc: "브라우저에서 돌리는 음악 마스터링 실험판. MP3/WAV를 올려 다듬고 WAV로 내보내요. 아직 웹 주소는 없어요.",
+    repo: "https://github.com/jjuyalove/belladaisy"
+  },
+  {
+    emoji: "🎚️", name: "마스터링 저장소", tags: ["음악"],
+    desc: "마스터링 연습용 저장소. 지금은 설명만 올라와 있어요.",
+    repo: "https://github.com/jjuyalove/masteringwav"
+  }
+];
 
 let db = null, auth = null;
 const S = {
@@ -1178,6 +1312,41 @@ function resetMemoForm() {
   $("#memo-cancel").classList.add("hidden");
 }
 
+/* ── 내 웹앱 · 깃허브 모음 ── */
+function appHost(url) {
+  try {
+    const u = new URL(url);
+    return u.host + (u.pathname && u.pathname !== "/" ? u.pathname.replace(/\/$/, "") : "");
+  } catch (e) { return url; }
+}
+function appCard(a) {
+  const live = !!a.web;
+  const btns = [];
+  if (live) btns.push(`<a class="btn tiny" href="${esc(a.web)}" target="_blank" rel="noopener noreferrer">🌐 웹앱 열기</a>`);
+  (a.more || []).forEach(m => btns.push(`<a class="btn tiny ghost" href="${esc(m.href)}" target="_blank" rel="noopener noreferrer">${esc(m.label)}</a>`));
+  if (a.repo) btns.push(`<a class="btn tiny ghost" href="${esc(a.repo)}" target="_blank" rel="noopener noreferrer">💻 깃허브</a>`);
+  return `<div class="app">
+    <div class="app-top">
+      <div class="app-em">${esc(a.emoji)}</div>
+      <div class="app-hd">
+        <div class="app-nm">${esc(a.name)}</div>
+        <div class="app-url">${esc(live ? appHost(a.web) : appHost(a.repo))}</div>
+      </div>
+    </div>
+    <div class="app-desc">${esc(a.desc)}</div>
+    <div class="app-tags">${live ? `<span class="app-tag live">● 라이브</span>` : ""}${(a.tags || []).map(t => `<span class="app-tag">${esc(t)}</span>`).join("")}</div>
+    <div class="app-btns">${btns.join("")}</div>
+  </div>`;
+}
+function renderApps() {
+  $("#apps-live").innerHTML = APPS_LIVE.map(appCard).join("");
+  $("#apps-repo").innerHTML = APPS_REPO.map(appCard).join("");
+  $("#apps-live-cnt").textContent = APPS_LIVE.length + "개";
+  $("#apps-repo-cnt").textContent = APPS_REPO.length + "개";
+  $("#apps-live-num").textContent = APPS_LIVE.length;
+  $("#apps-total").textContent = APPS_LIVE.length + APPS_REPO.length;
+}
+
 /* ────────── 탭 ────────── */
 function switchTab(tab) {
   S.tab = tab;
@@ -1190,6 +1359,12 @@ function switchTab(tab) {
 $("#tabs").addEventListener("click", e => {
   const b = e.target.closest("button[data-tab]");
   if (b) switchTab(b.dataset.tab);
+});
+
+// 오피스 맵의 앱 모음 바로가기
+$("#app-shortcut").addEventListener("click", () => switchTab("apps"));
+$("#app-shortcut").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); switchTab("apps"); }
 });
 
 // 지도 핀(방) 탭 — 이벤트 위임으로 항상 동작하게
@@ -1327,6 +1502,7 @@ window.addEventListener("storage", e => {
 });
 
 /* 시작 */
+renderApps();
 render();
 switchTab("map");
 initFirebase();
