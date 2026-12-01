@@ -333,11 +333,20 @@
   .person .pstat button.on{background:#FFF;border-color:#E4CDA6;color:#8B5A2B;box-shadow:0 1px 4px rgba(160,110,50,.14)}
 
   /* ── memo / limit ── */
-  .memo{background:#FFFCF6;border:1px solid var(--line-soft);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:5px}
-  .memo .m-title{font-size:13.8px;font-weight:800;color:#4A3627;word-break:break-word}
-  .memo .m-body{font-size:13px;color:#6E5640;line-height:1.6;white-space:pre-wrap;word-break:break-word}
-  .memo .m-foot{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#B3A18B;margin-top:3px}
-  .memo .m-foot .acts{margin-left:auto;display:flex;gap:4px}
+  .memo{background:#FFFCF6;border:1px solid var(--line-soft);border-radius:15px;box-shadow:var(--shadow-sm);overflow:hidden;transition:border-color .18s,background .18s}
+  .memo.open{border-color:#E9D2AC;background:#FFFDF7}
+  .memo-head{display:flex;flex-direction:column;gap:6px;padding:12px 13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .memo-head:active{background:#FFF7E9}
+  .memo .m-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px;font-weight:700;color:#B3A18B}
+  .memo .m-title{font-size:13.8px;font-weight:800;color:#4A3627;line-height:1.42;word-break:break-word}
+  .memo .m-prev{font-size:12.5px;color:#8A7259;line-height:1.55;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .memo .m-foot{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#B3A18B}
+  .memo .m-foot .acts{margin-left:auto;display:flex;gap:4px;align-items:center}
+  .m-toggle{font-size:11px;font-weight:800;color:#8B5A2B;background:#FFF6E6;border:1px solid #F0E1C8;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .memo-full{border-top:1px dashed var(--line-soft);padding:11px 13px 13px;display:flex;flex-direction:column;gap:9px;animation:mopen .18s ease-out}
+  @keyframes mopen{from{opacity:.4;transform:translateY(-3px)}to{opacity:1;transform:none}}
+  .memo-full .m-body{font-size:13px;color:#6E5640;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+  .memo-full .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .limit-card{display:flex;flex-direction:column;gap:7px;background:linear-gradient(160deg,#FFFCF5,#FDF4E5);border:1px solid var(--line);border-radius:14px;padding:12px}
   .limit-card .l-top{display:flex;align-items:center;gap:7px}
   .limit-card .l-name{font-size:14px;font-weight:800;color:#4A3627}
@@ -878,6 +887,7 @@ const S = {
   tab: "map", style: "clay", motion: true,
   roomFilter: "all", roomDetail: null, editMemo: null,
   repFilter: "all", openReps: new Set(), editReport: null,
+  openMemos: new Set(),
   me: loadMe(), newEmoji: "🐣", meEmoji: "🐣", meEditing: false,
   loaded: {},
   bot: localStorage.getItem("digang_bot_id") || ""
@@ -1352,6 +1362,48 @@ function renderLimits() {
 
 /* ── 메모 ── */
 function noteItems() { return S.memos.filter(m => m.kind !== "limit" && !isReportItem(m)); }
+async function copyText(text) {
+  const s = String(text ?? "");
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(s); return true; }
+  } catch (e) { /* 아래 폴백 */ }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = s;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, s.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+function memoCard(m) {
+  const open = S.openMemos.has(m.id);
+  const body = String(m.body || "");
+  return `<article class="memo ${open ? "open" : ""}" data-memo-card="${esc(m.id)}">
+    <div class="memo-head" data-memo-toggle="${esc(m.id)}" role="button" tabindex="0" aria-expanded="${open ? "true" : "false"}">
+      <div class="m-meta"><span>✍️ ${esc(m.author || "게스트")}</span><span style="color:#CBBBA6">· ${timeLabel(m.ts)}</span></div>
+      ${m.title ? `<div class="m-title">${esc(m.title)}</div>` : ""}
+      ${open ? "" : `<div class="m-prev">${esc(body || "내용 없음")}</div>`}
+      <div class="m-foot"><span>${body.length}자</span>
+        <div class="acts"><span class="m-toggle">${open ? "접기 ▴" : "펼치기 ▾"}</span></div></div>
+    </div>
+    ${open ? `<div class="memo-full">
+      <div class="m-body">${esc(body || "내용 없음")}</div>
+      <div class="acts">
+        <button class="btn tiny ghost" data-memo-copy="${esc(m.id)}">📋 전체 복사</button>
+        <button class="btn tiny ghost" data-memo-edit="${esc(m.id)}">✎ 수정</button>
+        <button class="btn tiny danger" data-memo-del="${esc(m.id)}">🗑 삭제</button>
+      </div>
+    </div>` : ""}
+  </article>`;
+}
+function toggleMemo(id) {
+  if (S.openMemos.has(id)) S.openMemos.delete(id); else S.openMemos.add(id);
+  renderMemos();
+}
 function renderMemos() {
   const list = noteItems();
   $("#memo-count").textContent = list.length + "개";
@@ -1360,18 +1412,27 @@ function renderMemos() {
   if (jump) { jump.classList.toggle("hidden", !reps); $("#memo-rep-label").textContent = `주제별 업무보고 ${reps}건`; }
   const host = $("#memo-list");
   if (!list.length) { host.innerHTML = `<div class="empty">아직 메모가 없어요.<br />함께 볼 내용을 남겨 보세요 📝</div>`; return; }
-  host.innerHTML = list.map(m => `<div class="memo">
-      ${m.title ? `<div class="m-title">${esc(m.title)}</div>` : ""}
-      <div class="m-body">${esc(m.body || "")}</div>
-      <div class="m-foot"><span>${esc(m.author || "게스트")}</span><span style="color:#CBBBA6">· ${timeLabel(m.ts)}</span>
-        <div class="acts">
-          <button class="icon-btn" data-memo-edit="${m.id}" title="수정">✎</button>
-          <button class="icon-btn" data-memo-del="${m.id}" title="삭제">✕</button>
-        </div></div>
-    </div>`).join("");
+  host.innerHTML = list.map(memoCard).join("");
+  // 카드 전체를 터치하면 펼치기/접기 — 본문(코드 선택·복사)과 내부 버튼은 제외
+  $$("#memo-list [data-memo-card]").forEach(card => card.onclick = e => {
+    if (e.target.closest("button, a")) return;
+    if (e.target.closest(".memo-full .m-body")) return;
+    toggleMemo(card.dataset.memoCard);
+  });
+  $$("#memo-list [data-memo-toggle]").forEach(el => el.onkeydown = e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleMemo(el.dataset.memoToggle); }
+  });
+  $$("#memo-list [data-memo-copy]").forEach(b => b.onclick = async () => {
+    const m = S.memos.find(x => x.id === b.dataset.memoCopy);
+    if (!m) return;
+    const text = [m.title, m.body].filter(Boolean).join("\n\n") || "";
+    const ok = await copyText(text);
+    toast(ok ? "메모 전체를 복사했어요 📋" : "복사가 안 됐어요 — 본문을 길게 눌러 선택해 주세요");
+  });
   $$("#memo-list [data-memo-del]").forEach(b => b.onclick = async () => {
     if (!confirm("이 메모를 지울까요?")) return;
     await removeItem("memos", b.dataset.memoDel);
+    S.openMemos.delete(b.dataset.memoDel);
     if (S.editMemo === b.dataset.memoDel) resetMemoForm();
   });
   $$("#memo-list [data-memo-edit]").forEach(b => b.onclick = () => {
