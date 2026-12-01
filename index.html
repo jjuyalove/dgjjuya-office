@@ -413,9 +413,41 @@
   .app-shortcut .as-tx span{display:block;font-size:11.5px;color:#9A836A;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .app-shortcut .btn{flex:0 0 auto}
 
+  /* ── 업무보고 ── */
+  .rep-filters{display:flex;flex-wrap:wrap;gap:7px}
+  .rep-chip{
+    display:inline-flex;align-items:center;gap:5px;
+    background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:8px 12px;font-size:12.5px;font-weight:800;color:#8A7259;
+    box-shadow:var(--shadow-sm);white-space:nowrap;
+  }
+  .rep-chip .n{font-size:10.5px;font-weight:800;background:#FBF1DF;color:#A98F72;border-radius:999px;padding:1px 7px}
+  .rep-chip.on{background:linear-gradient(180deg,#9A6231,#7E4C22);border-color:#7E4C22;color:#fff}
+  .rep-chip.on .n{background:rgba(255,255,255,.24);color:#fff}
+  .rep-chip.zero{opacity:.56}
+  .rep-group-h{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#6B5340;margin:6px 0 0}
+  .rep-group-h:first-child{margin-top:0}
+  .rep-group-h .n{font-size:11px;font-weight:800;color:#A98F72;background:#FBF1DF;border-radius:999px;padding:1px 8px}
+  .rep-group-h::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+  .rep{background:#FFFCF6;border:1px solid var(--line-soft);border-radius:15px;box-shadow:var(--shadow-sm);overflow:hidden}
+  .rep.open{border-color:#E9D2AC;background:#FFFDF7}
+  .rep-head{display:flex;flex-direction:column;gap:6px;padding:12px 13px;cursor:pointer}
+  .rep-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .rep-topic{font-size:10.5px;font-weight:800;color:#8B5A2B;background:#FCEFD8;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .rep-date{font-size:10.5px;font-weight:700;color:#B3A18B}
+  .rep-name{font-size:13.8px;font-weight:800;color:#4A3627;line-height:1.42;word-break:break-word}
+  .rep-prev{font-size:12.5px;color:#8A7259;line-height:1.55;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rep-foot{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#B3A18B}
+  .rep-foot .acts{margin-left:auto;display:flex;gap:4px;align-items:center}
+  .rep-toggle{font-size:11px;font-weight:800;color:#8B5A2B;background:#FFF6E6;border:1px solid #F0E1C8;border-radius:999px;padding:3px 9px}
+  .rep-full{border-top:1px dashed var(--line-soft);padding:11px 13px 13px}
+  .rep-full .body{font-size:13px;color:#6E5640;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+  .rep-full .acts{display:flex;gap:6px;margin-top:10px}
+
   @media (min-width:720px){
-    nav.tabs{grid-template-columns:repeat(7,1fr)}
-    nav.tabs button{font-size:12px}
+    nav.tabs{grid-template-columns:repeat(8,1fr);gap:4px}
+    nav.tabs button{font-size:11px;gap:2px;padding:10px 0;letter-spacing:-.2px}
+    nav.tabs button .em{font-size:12px}
     .wrap{padding-left:0;padding-right:0}
   }
   @media (prefers-reduced-motion:reduce){
@@ -443,6 +475,7 @@
     <button data-tab="team"><span class="em">📊</span>비서현황</button>
     <button data-tab="limits"><span class="em">⚡</span>AI한도</button>
     <button data-tab="memos"><span class="em">📝</span>메모</button>
+    <button data-tab="reports"><span class="em">📑</span>업무보고</button>
     <button data-tab="apps"><span class="em">🔗</span>앱모음</button>
   </nav>
 </header>
@@ -646,13 +679,59 @@
         </div>
       </div>
     </div>
+    <div class="app-shortcut hidden" id="memo-rep-jump" role="button" tabindex="0" style="margin-top:12px">
+      <span class="as-em">📑</span>
+      <span class="as-tx"><b id="memo-rep-label">주제별 업무보고</b><span>보고서는 업무보고 탭에 주제로 묶여 있어요</span></span>
+      <span class="btn tiny">보기 →</span>
+    </div>
     <div class="card pad" style="margin-top:12px">
       <div class="sec-title">🗂️ 함께 쓰는 메모<span class="cnt" id="memo-count">0</span></div>
       <div class="stack" id="memo-list"></div>
     </div>
   </section>
 
-  <!-- ══ 7. 앱·깃허브 모음 ══ -->
+  <!-- ══ 7. 업무보고 ══ -->
+  <section data-panel="reports" class="hidden">
+    <div class="hero" style="margin-top:12px">
+      <span class="hero-tag">📑 주제별 업무보고</span>
+      <h2>보고서 <span id="rep-hero-num">0</span>건, 주제별로 한눈에</h2>
+      <p>플리 스튜디오 · 소원나무 · 프레임공방 · 경품·생활 · 비서실 일을 주제로 묶어서 보여드려요.</p>
+      <div class="chips">
+        <span class="chip sm"><span>🗂️ 주제 <b id="rep-hero-topics">0</b>개</span></span>
+        <span class="chip sm"><span>🕐 최근 <b id="rep-hero-latest">-</b></span></span>
+      </div>
+    </div>
+
+    <div class="card pad" style="margin-top:12px">
+      <div class="sec-title" id="rep-form-title">📑 새 업무보고 쓰기</div>
+      <div class="f-col">
+        <div class="f-row">
+          <div style="flex:1 1 46%;min-width:130px">
+            <label class="lb">주제</label>
+            <select id="rep-topic"></select>
+          </div>
+          <div style="flex:1 1 46%;min-width:130px">
+            <label class="lb">작성자</label>
+            <input type="text" id="rep-author" placeholder="디강이" maxlength="20" />
+          </div>
+        </div>
+        <input type="text" id="rep-title-in" placeholder="제목 (예: 플리 스튜디오 — AI SRT 모달 수정 완료)" maxlength="90" />
+        <textarea id="rep-body-in" placeholder="보고 내용을 적어주세요. 한 일 · 결과 · 다음 할 일 순서면 읽기 좋아요" maxlength="6000"></textarea>
+        <div class="f-row">
+          <button class="btn" id="rep-add" style="flex:1">업무보고 올리기</button>
+          <button class="btn ghost hidden" id="rep-cancel" style="flex:0 0 auto">취소</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card pad" style="margin-top:12px">
+      <div class="sec-title">🗂️ 주제별 보고서<span class="cnt" id="rep-count">0</span></div>
+      <div class="rep-filters" id="rep-filters"></div>
+      <div class="stack" id="rep-groups" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- ══ 8. 앱·깃허브 모음 ══ -->
   <section data-panel="apps" class="hidden">
     <div class="hero" style="margin-top:12px">
       <span class="hero-tag">🔗 쭈야님 웹앱 보관함</span>
@@ -798,6 +877,7 @@ const S = {
   secretaries: [], messages: [], tasks: [], memos: [],
   tab: "map", style: "clay", motion: true,
   roomFilter: "all", roomDetail: null, editMemo: null,
+  repFilter: "all", openReps: new Set(), editReport: null,
   me: loadMe(), newEmoji: "🐣", meEmoji: "🐣", meEditing: false,
   loaded: {},
   bot: localStorage.getItem("digang_bot_id") || ""
@@ -975,7 +1055,7 @@ const roomsLive = () => Object.keys(ROOMS).filter(r => members(r).length > 0).le
 
 /* ────────── 렌더 ────────── */
 function render() {
-  renderHero(); renderMap(); renderRoomGuide(); renderChat(); renderTasks(); renderTeam(); renderLimits(); renderMemos();
+  renderHero(); renderMap(); renderRoomGuide(); renderChat(); renderTasks(); renderTeam(); renderLimits(); renderMemos(); renderReports();
 }
 
 function renderHero() {
@@ -1271,10 +1351,13 @@ function renderLimits() {
 }
 
 /* ── 메모 ── */
-function noteItems() { return S.memos.filter(m => m.kind !== "limit"); }
+function noteItems() { return S.memos.filter(m => m.kind !== "limit" && !isReportItem(m)); }
 function renderMemos() {
   const list = noteItems();
   $("#memo-count").textContent = list.length + "개";
+  const reps = reportItems().length;
+  const jump = $("#memo-rep-jump");
+  if (jump) { jump.classList.toggle("hidden", !reps); $("#memo-rep-label").textContent = `주제별 업무보고 ${reps}건`; }
   const host = $("#memo-list");
   if (!list.length) { host.innerHTML = `<div class="empty">아직 메모가 없어요.<br />함께 볼 내용을 남겨 보세요 📝</div>`; return; }
   host.innerHTML = list.map(m => `<div class="memo">
@@ -1310,6 +1393,149 @@ function resetMemoForm() {
   $("#memo-form-title").textContent = "📝 공유 메모 쓰기";
   $("#memo-add").textContent = "메모 남기기";
   $("#memo-cancel").classList.add("hidden");
+}
+
+/* ── 업무보고(주제별) ──
+   새 컬렉션을 만들지 않고 기존 digang_office_memos 를 그대로 쓴다.
+   · kind:'report' + topic:'pl' 같은 필드로 저장
+   · 예전에 쓴 메모 중 제목에 보고/주제 이모지가 들어간 건 자동으로 보고서로 분류 */
+const REP_TOPICS = [
+  { id: "pl",    label: "🎬 플리 스튜디오", emoji: "🎬", keys: ["플리", "plstudio", "수노", "suno"] },
+  { id: "wish",  label: "🎄 소원나무",     emoji: "🎄", keys: ["소원나무", "소원 나무", "christmas-wish", "크리스마스"] },
+  { id: "frame", label: "🖼️ 프레임공방",   emoji: "🖼️", keys: ["프레임공방", "프레임 공방", "프레임", "framestudio"] },
+  { id: "gift",  label: "🎁 경품·생활",    emoji: "🎁", keys: ["경품", "생활", "응모", "리뷰", "포인트", "상품권", "퀴즈", "안부"] },
+  { id: "etc",   label: "🏢 비서실·기타",  emoji: "🏢", keys: [] }
+];
+const REP_ETC = REP_TOPICS[REP_TOPICS.length - 1];
+function repTopic(id) { return REP_TOPICS.find(t => t.id === id) || REP_ETC; }
+function guessTopic(title) {
+  const t = String(title || "").toLowerCase();
+  if (!t) return "etc";
+  for (const tp of REP_TOPICS) { if (tp.id === "etc") continue; if (t.includes(tp.emoji)) return tp.id; }
+  for (const tp of REP_TOPICS) { if (tp.id === "etc") continue; if (tp.keys.some(k => t.includes(k))) return tp.id; }
+  return "etc";
+}
+function legacyReportTopic(m) {
+  // 새로 쓴 업무보고(kind:'report')가 아닌 예전 메모 — 제목을 보고 보고서인지 판단
+  if (m.kind && m.kind !== "note") return null;
+  const title = String(m.title || "");
+  if (!title) return null;
+  const byEmoji = REP_TOPICS.some(tp => tp.id !== "etc" && title.includes(tp.emoji));
+  const byWord = /보고서|[\[（(]?\s*완료\s*보고|업무\s*보고/.test(title);
+  if (!byEmoji && !byWord) return null;
+  return guessTopic(title);
+}
+function reportTopicId(m) {
+  if (!m) return null;
+  if (m.kind === "report") return REP_TOPICS.some(tp => tp.id === m.topic) ? m.topic : guessTopic(m.title);
+  return legacyReportTopic(m);
+}
+function isReportItem(m) { return reportTopicId(m) !== null; }
+function reportItems() { return S.memos.filter(m => isReportItem(m)); }
+function fmtDate(ts) {
+  if (!ts) return "-";
+  const d = new Date(ts), p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function repCard(m) {
+  const tp = repTopic(reportTopicId(m));
+  const open = S.openReps.has(m.id);
+  const body = String(m.body || "");
+  return `<article class="rep ${open ? "open" : ""}">
+    <div class="rep-head" data-rep-toggle="${esc(m.id)}" role="button" tabindex="0">
+      <div class="rep-badges"><span class="rep-topic">${esc(tp.label)}</span><span class="rep-date">${fmtDate(m.ts)}</span></div>
+      <div class="rep-name">${esc(m.title || "(제목 없음)")}</div>
+      ${open ? "" : `<div class="rep-prev">${esc(body || "내용 없음")}</div>`}
+      <div class="rep-foot"><span>작성 · ${esc(m.author || "게스트")}</span>
+        <div class="acts"><span class="rep-toggle">${open ? "접기 ▴" : "펼치기 ▾"}</span></div></div>
+    </div>
+    ${open ? `<div class="rep-full">
+      <div class="body">${esc(body || "내용 없음")}</div>
+      <div class="acts"><button class="btn tiny ghost" data-rep-edit="${esc(m.id)}">✎ 수정</button><button class="btn tiny danger" data-rep-del="${esc(m.id)}">🗑 삭제</button></div>
+    </div>` : ""}
+  </article>`;
+}
+function renderReports() {
+  const all = reportItems();
+  const counts = {};
+  REP_TOPICS.forEach(tp => counts[tp.id] = 0);
+  all.forEach(m => { const id = reportTopicId(m); counts[id] = (counts[id] || 0) + 1; });
+  const used = REP_TOPICS.filter(tp => counts[tp.id] > 0).length;
+  $("#rep-hero-num").textContent = all.length;
+  $("#rep-hero-topics").textContent = used;
+  $("#rep-hero-latest").textContent = all.length ? fmtDate(all[0].ts) : "-";
+  $("#rep-count").textContent = all.length + "건";
+
+  const chips = [{ id: "all", label: "전체", n: all.length }]
+    .concat(REP_TOPICS.map(tp => ({ id: tp.id, label: tp.label, n: counts[tp.id] })));
+  if (S.repFilter !== "all" && !REP_TOPICS.some(tp => tp.id === S.repFilter)) S.repFilter = "all";
+  $("#rep-filters").innerHTML = chips.map(c =>
+    `<button class="rep-chip ${S.repFilter === c.id ? "on" : ""} ${c.n ? "" : "zero"}" data-rep-filter="${c.id}">${esc(c.label)}<span class="n">${c.n}</span></button>`
+  ).join("");
+  $$("#rep-filters [data-rep-filter]").forEach(b => b.onclick = () => {
+    S.repFilter = b.dataset.repFilter;
+    renderReports();
+    const sel = $("#rep-topic");
+    if (sel && !S.editReport) sel.value = S.repFilter === "all" ? "etc" : S.repFilter;
+  });
+
+  const sel = $("#rep-topic");
+  if (sel && sel.dataset.built !== "y") {
+    sel.innerHTML = REP_TOPICS.map(tp => `<option value="${tp.id}">${esc(tp.label)}</option>`).join("");
+    sel.dataset.built = "y";
+    sel.value = S.repFilter !== "all" ? S.repFilter : "etc";
+  }
+
+  const host = $("#rep-groups");
+  const list = S.repFilter === "all" ? all : all.filter(m => reportTopicId(m) === S.repFilter);
+  if (!list.length) {
+    host.innerHTML = S.repFilter === "all"
+      ? `<div class="empty">아직 올라온 업무보고가 없어요.<br />위에서 주제를 골라 첫 보고를 남겨 보세요 📑</div>`
+      : `<div class="empty">이 주제로 올라온 보고가 아직 없어요.<br />위에서 이 주제를 골라 남겨 보세요 📑</div>`;
+    return;
+  }
+  const groups = S.repFilter === "all"
+    ? REP_TOPICS.map(tp => ({ tp, items: all.filter(m => reportTopicId(m) === tp.id) })).filter(g => g.items.length)
+    : [{ tp: repTopic(S.repFilter), items: list }];
+  host.innerHTML = groups.map(g => `
+    ${S.repFilter === "all" ? `<div class="rep-group-h"><span>${esc(g.tp.label)}</span><span class="n">${g.items.length}</span></div>` : ""}
+    ${g.items.map(repCard).join("")}`).join("");
+
+  $$("#rep-groups [data-rep-toggle]").forEach(el => el.onclick = () => {
+    const id = el.dataset.repToggle;
+    if (S.openReps.has(id)) S.openReps.delete(id); else S.openReps.add(id);
+    renderReports();
+  });
+  $$("#rep-groups [data-rep-del]").forEach(b => b.onclick = async () => {
+    if (!confirm("이 업무보고를 지울까요?")) return;
+    const id = b.dataset.repDel;
+    await removeItem("memos", id);
+    S.openReps.delete(id);
+    if (S.editReport === id) resetReportForm();
+  });
+  $$("#rep-groups [data-rep-edit]").forEach(b => b.onclick = () => {
+    const m = S.memos.find(x => x.id === b.dataset.repEdit);
+    if (!m) return;
+    S.editReport = m.id;
+    $("#rep-topic").value = reportTopicId(m);
+    $("#rep-title-in").value = m.title || "";
+    $("#rep-body-in").value = m.body || "";
+    $("#rep-author").value = m.author || myName() || "디강이";
+    $("#rep-form-title").textContent = "✏️ 업무보고 수정";
+    $("#rep-add").textContent = "수정 저장";
+    $("#rep-cancel").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    $("#rep-title-in").focus();
+  });
+}
+function resetReportForm() {
+  S.editReport = null;
+  $("#rep-title-in").value = ""; $("#rep-body-in").value = "";
+  $("#rep-author").value = myName() || "디강이";
+  $("#rep-form-title").textContent = "📑 새 업무보고 쓰기";
+  $("#rep-add").textContent = "업무보고 올리기";
+  $("#rep-cancel").classList.add("hidden");
+  $("#rep-topic").value = S.repFilter !== "all" ? S.repFilter : "etc";
 }
 
 /* ── 내 웹앱 · 깃허브 모음 ── */
@@ -1459,11 +1685,35 @@ $("#memo-add").onclick = async () => {
 };
 $("#memo-cancel").onclick = resetMemoForm;
 
+$("#memo-rep-jump").addEventListener("click", () => switchTab("reports"));
+$("#memo-rep-jump").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); switchTab("reports"); }
+});
+
+$("#rep-add").onclick = async () => {
+  const title = $("#rep-title-in").value.trim();
+  const body = $("#rep-body-in").value.trim();
+  if (!title) { toast("제목을 적어 주세요"); return; }
+  if (!body) { toast("보고 내용을 적어 주세요"); return; }
+  const payload = {
+    kind: "report",
+    topic: $("#rep-topic").value || "etc",
+    title, body,
+    author: $("#rep-author").value.trim() || myName() || "디강이"
+  };
+  if (S.editReport) { await updateItem("memos", S.editReport, payload); toast("업무보고를 고쳤어요"); }
+  else { await addItem("memos", payload); toast("업무보고를 올렸어요"); }
+  S.repFilter = "all";
+  resetReportForm();
+  renderReports();
+};
+$("#rep-cancel").onclick = resetReportForm;
+
 $("#live-badge").onclick = () => {
   openModal("연결 상태", `<div class="f-col" style="gap:8px">
     <div style="font-size:13px;line-height:1.6">
       <b>현재:</b> ${S.online ? "실시간 연결됨 (Firestore)" : (S.localMode ? "오프라인 · 이 기기에만 저장" : "연결 중")}<br />
-      <b>데이터:</b> ${S.secretaries.length}명 비서 · ${S.messages.length}개 대화 · ${S.tasks.length}개 할 일 · ${S.memos.length}개 메모<br />
+      <b>데이터:</b> ${S.secretaries.length}명 비서 · ${S.messages.length}개 대화 · ${S.tasks.length}개 할 일 · ${S.memos.length}개 메모(업무보고 포함)<br />
       <b>프로젝트:</b> ${esc(firebaseConfig.projectId)}<br />
       <b>컬렉션:</b> digang_office_* (크리스마스 위시와 분리)
     </div>
@@ -1505,6 +1755,7 @@ window.addEventListener("storage", e => {
 renderApps();
 render();
 switchTab("map");
+$("#rep-author").value = myName() || "디강이";
 initFirebase();
 </script>
 </body>
