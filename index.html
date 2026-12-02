@@ -462,9 +462,85 @@
   @media (prefers-reduced-motion:reduce){
     .motion .avatar{animation:none}
   }
+
+  /* ── 구글 로그인 잠금 ── */
+  body.locked header.top,
+  body.locked .wrap,
+  body.locked .toast,
+  body.locked .modal-bg{display:none !important}
+  .gate{display:none}
+  body.locked .gate{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    min-height:100vh;min-height:100dvh;
+    padding:28px 20px calc(28px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(900px 420px at 50% -80px,#FFF9EE 0%,rgba(255,249,238,0) 70%),
+      radial-gradient(600px 400px at 12% 112%,#F7E8CE 0%,rgba(247,232,206,0) 70%),
+      var(--cream);
+  }
+  .gate-card{
+    width:100%;max-width:390px;text-align:center;
+    background:var(--card);border:1px solid var(--line);border-radius:26px;
+    box-shadow:0 16px 40px rgba(139,90,43,.13);
+    padding:34px 24px 24px;
+  }
+  .gate-lock{
+    width:76px;height:76px;margin:0 auto 14px;border-radius:50%;
+    display:grid;place-items:center;font-size:33px;
+    background:radial-gradient(circle at 35% 30%,#FFF9EA,#F7E6C4 70%,#EED8AC);
+    border:2px solid #F3E0BC;
+    box-shadow:0 6px 16px rgba(160,110,50,.16), inset 0 1px 2px #fff;
+  }
+  .gate-card h1{margin:0 0 8px;font-size:21px;font-weight:800;letter-spacing:-.5px;color:#3B2A1E}
+  .gate-sub{margin:0 0 22px;font-size:13.5px;line-height:1.6;color:#8A7460;word-break:keep-all}
+  .gate-btn{
+    width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+    padding:14px 16px;border-radius:16px;
+    background:#fff;border:1.5px solid #E3D6C2;color:#3F3126;
+    font-size:15px;font-weight:800;box-shadow:0 4px 14px rgba(139,90,43,.10);
+    transition:.16s;
+  }
+  .gate-btn:hover{border-color:#CDB99B;box-shadow:0 6px 18px rgba(139,90,43,.16)}
+  .gate-btn:active{transform:scale(.985)}
+  .gate-btn[disabled]{opacity:.6;cursor:default}
+  .gate-btn svg{width:20px;height:20px;flex:0 0 20px}
+  .gate-rule{display:flex;align-items:center;gap:10px;margin:22px 0 12px;color:#B7A48C;font-size:11.5px;font-weight:700}
+  .gate-rule:before,.gate-rule:after{content:"";flex:1;height:1px;background:var(--line-soft)}
+  .gate-note{margin:0;font-size:12.5px;line-height:1.6;color:#9A8672;word-break:keep-all}
+  .gate-note.warn{color:#B1553D;font-weight:700}
+  .gate-foot{font-size:11.5px;color:#B7A48C;text-align:center;line-height:1.6}
+  .logout-btn{
+    flex:0 0 auto;font-size:11.5px;font-weight:800;color:#7C6650;
+    background:#FFFDF8;border:1px solid #EBDCC4;border-radius:999px;
+    padding:7px 10px;white-space:nowrap;line-height:1.2;
+  }
+  .logout-btn:hover{background:#FBF1DF}
+  .logout-btn:active{transform:scale(.97)}
+  @media (max-width:400px){
+    .top-in{gap:8px;padding-left:11px;padding-right:11px}
+    h1{font-size:17.5px}
+    .badge-live{padding:6px 9px;font-size:11px}
+    .logout-btn{padding:6px 8px;font-size:11px}
+  }
 </style>
 </head>
-<body>
+<body class="locked">
+
+<!-- 로그인 전에는 이 화면만 보인다 -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-lock">🔐</div>
+    <h1>🔐 디강쭈야 비서실</h1>
+    <p class="gate-sub">쭈야님 전용 비서실이에요.<br />구글 계정으로만 들어올 수 있어요.</p>
+    <button class="gate-btn" id="gate-login" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      구글 계정으로 로그인
+    </button>
+    <div class="gate-rule">승인된 계정만 입장</div>
+    <p class="gate-note" id="gate-note">jjuyalove@gmail.com 계정으로 로그인해 주세요.</p>
+  </div>
+  <p class="gate-foot">👑 디강쭈야 비서실 · 쭈야님 전용<br />피클들이 함께 쓰는 실시간 오피스</p>
+</div>
 
 <header class="top">
   <div class="top-in">
@@ -476,6 +552,7 @@
     <button class="badge-live" id="live-badge" title="실시간 연결 상태">
       <span class="dot" id="live-dot"></span><span id="live-text">연결 중</span>
     </button>
+    <button class="logout-btn" id="logout-btn" type="button" title="로그아웃" aria-label="로그아웃">로그아웃</button>
   </div>
   <nav class="tabs" id="tabs">
     <button data-tab="map" class="on"><span class="em">🗺️</span>오피스 맵</button>
@@ -784,7 +861,10 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+  getRedirectResult, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import {
   getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
   onSnapshot, query, limit, serverTimestamp
@@ -880,6 +960,9 @@ const APPS_REPO = [
   }
 ];
 
+// 비서실 문을 여는 사람은 이 구글 계정 하나뿐 (대소문자 무시)
+const ALLOWED_EMAIL = "jjuyalove@gmail.com";
+
 let db = null, auth = null;
 const S = {
   online: false, connecting: true, localMode: false, errText: "",
@@ -941,24 +1024,132 @@ function showErr(msg) {
   el.textContent = msg; el.classList.add("show");
 }
 
+/* ────────── 구글 로그인 잠금 ────────── */
+let unsubs = [], officeOpen = false, gateMsg = "";
+
+function setGateNote(msg, warn) {
+  const el = $("#gate-note");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle("warn", !!warn);
+}
+
+function loginErrorText(e) {
+  const code = (e && e.code) || "";
+  if (code === "auth/unauthorized-domain")
+    return "이 주소(jjuyalove.github.io)가 아직 승인된 도메인에 없어요. Firebase 콘솔 → Authentication → Settings → 승인된 도메인에 추가해야 로그인이 돼요.";
+  if (code === "auth/operation-not-allowed")
+    return "Firebase 콘솔에서 구글 로그인이 아직 꺼져 있어요. Authentication → Sign-in method → Google 사용 설정이 필요해요.";
+  if (code === "auth/popup-closed-by-user")
+    return "로그인 창을 닫아서 취소됐어요. 다시 눌러 주세요.";
+  if (code === "auth/cancelled-popup-request")
+    return "로그인 창이 이미 열려 있어요. 그 창에서 로그인해 주세요.";
+  if (code === "auth/network-request-failed")
+    return "인터넷 연결을 확인하고 다시 눌러 주세요.";
+  if (code === "auth/web-storage-unsupported")
+    return "이 브라우저에서는 구글 로그인이 막혀 있어요. 크롬·사파리에서 열어 주세요.";
+  return `구글 로그인을 마치지 못했어요${code ? "(" + code + ")" : ""}. 잠시 후 다시 눌러 주세요.`;
+}
+
+function lockOffice() {
+  document.body.classList.add("locked");
+  officeOpen = false;
+  unsubs.forEach(u => { try { u(); } catch (e) {} });
+  unsubs = [];
+  S.online = false; S.connecting = true; S.localMode = false; S.errText = "";
+  S.secretaries = []; S.messages = []; S.tasks = []; S.memos = []; S.loaded = {};
+  setLive("connecting");
+  showErr("");
+  render();
+}
+
+function unlockOffice(user) {
+  document.body.classList.remove("locked");
+  S.user = { email: user.email || "", name: user.displayName || "" };
+  setGateNote("jjuyalove@gmail.com 계정으로 로그인해 주세요.", false);
+  if (officeOpen) return;
+  officeOpen = true;
+  if (!db) { S.connecting = false; S.localMode = true; setLive("warn"); loadLocalAll(); return; }
+  S.online = true; S.connecting = false;
+  setLive("ok");
+  subscribeAll();
+  seedDefault();
+}
+
+async function handleAuth(user) {
+  if (!user) {
+    if (officeOpen) lockOffice();
+    setGateNote(gateMsg || "jjuyalove@gmail.com 계정으로 로그인해 주세요.", !!gateMsg);
+    gateMsg = "";
+    return;
+  }
+  const email = (user.email || "").toLowerCase();
+  if (email !== ALLOWED_EMAIL) {
+    gateMsg = "허용된 계정이 아닙니다 (jjuyalove@gmail.com 전용)";
+    lockOffice();
+    setGateNote(gateMsg, true);
+    try { await signOut(auth); } catch (e) { console.warn("signOut failed", e); }
+    return;
+  }
+  unlockOffice(user);
+}
+
+function canUseRedirect() {
+  const ua = navigator.userAgent || "";
+  return /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\//i.test(ua);
+}
+
+async function doLogin() {
+  const btn = $("#gate-login");
+  if (!auth) { setGateNote("연결 준비 중이에요. 잠시 후 다시 눌러 주세요.", true); return; }
+  btn.disabled = true;
+  gateMsg = "";
+  setGateNote("구글 로그인 창을 여는 중이에요…", false);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  try {
+    await signInWithPopup(auth, provider);
+    // 로그인되면 onAuthStateChanged가 이어서 처리해요.
+  } catch (e) {
+    const code = (e && e.code) || "";
+    const popupBlocked = ["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"];
+    if (popupBlocked.includes(code) || (canUseRedirect() && !code.includes("unauthorized-domain"))) {
+      setGateNote("로그인 창이 막혀서 이동식 로그인으로 시도할게요…", false);
+      try { await signInWithRedirect(auth, provider); return; } catch (e2) { setGateNote(loginErrorText(e2), true); }
+    } else {
+      setGateNote(loginErrorText(e), code !== "auth/popup-closed-by-user");
+      console.warn("google login failed", e);
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function doLogout() {
+  if (!auth) return;
+  try {
+    await signOut(auth);
+    $("#modal-bg").classList.remove("show");
+  } catch (e) {
+    console.warn("logout failed", e);
+  }
+}
+
 async function initFirebase() {
   setLive("connecting");
+  setGateNote("로그인 상태를 확인하는 중이에요…", false);
   try {
     const app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getFirestore(app);
-    await signInAnonymously(auth);
-    S.online = true; S.connecting = false;
-    setLive("ok");
-    subscribeAll();
-    seedDefault();
   } catch (e) {
     console.warn("firebase init failed", e);
-    S.connecting = false; S.online = false; S.localMode = true;
-    setLive("warn", "오프라인 · 기기 저장");
-    showErr(`실시간 연결 실패(${e.code || e.message}) — 이 기기에만 저장하고 있어요.`);
-    loadLocalAll();
+    setGateNote(`연결 준비에 실패했어요(${e.code || e.message}) — 새로고침해 주세요.`, true);
+    return;
   }
+  onAuthStateChanged(auth, user => { handleAuth(user).catch(err => console.warn("auth handling failed", err)); });
+  // 이동식 로그인(signInWithRedirect)으로 돌아온 경우 결과 정리
+  getRedirectResult(auth).catch(e => { setGateNote(loginErrorText(e), true); console.warn("redirect login failed", e); });
 }
 
 function sortArr(name, arr) {
@@ -979,7 +1170,7 @@ function subscribeAll() { ["secretaries", "messages", "tasks", "memos"].forEach(
 function subscribe(name) {
   if (S.localMode || !db) { setData(name, lsGet(name)); return; }
   const q = query(collection(db, COLS[name]), limit(400));
-  onSnapshot(q, snap => {
+  const stop = onSnapshot(q, snap => {
     setData(name, snap.docs.map(d => ({ id: d.id, ...d.data() })));
     if (!S.online) { S.online = true; setLive("ok"); showErr(""); }
   }, err => {
@@ -990,6 +1181,7 @@ function subscribe(name) {
     loadLocalAll();
     if (err.code === "permission-denied") toast("Firestore 권한이 막혀 있어요 · 기기 저장으로 전환");
   });
+  unsubs.push(stop);
 }
 
 function loadLocalAll() {
@@ -1776,6 +1968,7 @@ $("#live-badge").onclick = () => {
       <b>현재:</b> ${S.online ? "실시간 연결됨 (Firestore)" : (S.localMode ? "오프라인 · 이 기기에만 저장" : "연결 중")}<br />
       <b>데이터:</b> ${S.secretaries.length}명 비서 · ${S.messages.length}개 대화 · ${S.tasks.length}개 할 일 · ${S.memos.length}개 메모(업무보고 포함)<br />
       <b>프로젝트:</b> ${esc(firebaseConfig.projectId)}<br />
+      <b>계정:</b> ${esc((S.user && S.user.email) || ALLOWED_EMAIL)}<br />
       <b>컬렉션:</b> digang_office_* (크리스마스 위시와 분리)
     </div>
     ${S.errText ? `<div class="errline show">${esc(S.errText)}</div>` : ""}
@@ -1813,6 +2006,8 @@ window.addEventListener("storage", e => {
 });
 
 /* 시작 */
+$("#gate-login").onclick = doLogin;
+$("#logout-btn").onclick = doLogout;
 renderApps();
 render();
 switchTab("map");

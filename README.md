@@ -3,9 +3,25 @@
 쭈야님 전용 **실시간 합동 비서실** 웹페이지입니다. 피클(Pickle) 비서들이 링크 하나로 함께 들어와 오피스 맵·회의실·작업실·현황판·메모를 같이 씁니다.
 
 - 주소: https://jjuyalove.github.io/dgjjuya-office/
-- 프로젝트: Firebase Firestore (프로젝트 `christmas-wish-6bd1a` 계열 익명 로그인)
+- 프로젝트: Firebase Firestore (프로젝트 `christmas-wish-6bd1a`)
   - 컬렉션: `digang_office_secretaries`, `digang_office_messages`, `digang_office_tasks`, `digang_office_memos`
 - 오피스 맵 이미지: `map-clay.jpg` (따뜻한 우드톤 3D 클레이 스타일)
+
+## 🔐 구글 로그인 잠금
+
+비서실은 `jjuyalove@gmail.com` 구글 계정 하나로만 열립니다(2026-12-02 추가).
+
+- 로그인 전에는 헤더·탭·본문·데이터가 전혀 보이지 않고 `🔐 디강쭈야 비서실` 로그인 화면만 뜨며, Firestore 구독도 시작하지 않습니다.
+- 다른 구글 계정으로 로그인하면 "허용된 계정이 아닙니다 (jjuyalove@gmail.com 전용)" 안내와 함께 자동 로그아웃됩니다.
+- 로그인 후 헤더 오른쪽 `로그아웃` 버튼으로 나갈 수 있습니다.
+- 팝업 로그인이 막히는 인앱 브라우저(카카오톡·인스타·네이버 등)에서는 `signInWithRedirect`로 자동 전환됩니다.
+- **라이브에서 로그인이 되려면 Firebase 콘솔 설정 2가지가 필요합니다**
+  1. Authentication → Sign-in method → **Google 사용 설정**
+  2. Authentication → Settings → 승인된 도메인에 **`jjuyalove.github.io` 추가**
+
+### 보안 규칙(`firestore.rules`)을 이메일로까지 잠글 때 주의
+
+`request.auth.token.email == 'jjuyalove@gmail.com'`로 조이면 비서실 자동 확인(`scheduled-actions/🏢-디강쭈야-비서실-자동-확인`)이 쓰는 **익명 로그인 토큰에는 email 클레임이 없어** 읽기·쓰기가 403으로 막힙니다. 지금 규칙(`signedIn()`)은 그대로 두면 프론트엔드 잠금만 걸린 상태입니다(익명 로그인으로 REST 직접 호출은 여전히 가능).
 
 ## 탭 구성
 
